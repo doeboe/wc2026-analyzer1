@@ -1,0 +1,12 @@
+{
+  "name": "wc2026-analyzer",
+  "version": "1.0.0",
+  "description": "Analis Pertandingan Piala Dunia 2026",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

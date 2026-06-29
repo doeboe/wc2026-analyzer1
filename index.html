@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analis Pertandingan Piala Dunia 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pitch:#0a3d1f;--gold:#f5c518;--gold-dim:#c9a010;--white:#f8f9fa;
+  --card-bg:#111c14;--card-border:#1e3325;--text-primary:#f0f4f1;
+  --text-secondary:#8ea893;--text-muted:#556b5d;
+  --danger:#e05252;--warning:#e09320;--success:#3ecf7a;--blue:#4a9eff;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#07150d;color:var(--text-primary);font-family:'Inter',system-ui,sans-serif;min-height:100vh;line-height:1.6;}
+
+.header{background:linear-gradient(135deg,#07150d 0%,var(--pitch) 60%,#0a2e18 100%);border-bottom:1px solid var(--card-border);padding:1.5rem 1.25rem 1.2rem;text-align:center;}
+.header-badge{display:inline-block;background:var(--gold);color:#07150d;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:8px;}
+.header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,5vw,38px);letter-spacing:3px;color:var(--white);line-height:1.1;}
+.header p{font-size:13px;color:var(--text-secondary);margin-top:4px;}
+
+.form-wrap{max-width:680px;margin:1.5rem auto;padding:0 1rem;}
+.form-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:1.5rem;}
+.form-card h2{font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1rem;}
+.vs-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:10px;}
+.vs-label{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);text-align:center;}
+.field-label{font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;}
+input[type="text"],input[type="date"],select{width:100%;background:#0c1f12;border:1px solid var(--card-border);border-radius:8px;color:var(--text-primary);font-size:14px;font-family:'Inter',sans-serif;padding:10px 12px;outline:none;transition:border-color 0.2s;appearance:none;}
+input:focus,select:focus{border-color:var(--gold);}
+input::placeholder{color:var(--text-muted);}
+select option{background:#0c1f12;}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.stage-row{margin-bottom:1.2rem;}
+.btn-analyze{width:100%;background:var(--gold);color:#07150d;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;border:none;border-radius:10px;padding:13px;cursor:pointer;transition:background 0.2s,transform 0.1s;}
+.btn-analyze:hover{background:var(--gold-dim);}
+.btn-analyze:active{transform:scale(0.98);}
+.btn-analyze:disabled{background:var(--text-muted);cursor:not-allowed;}
+
+.loading-wrap{max-width:680px;margin:1rem auto;padding:0 1rem;display:none;}
+.loading-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:2rem 1.5rem;text-align:center;}
+.spinner{width:40px;height:40px;border:3px solid var(--card-border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-step{font-size:13px;color:var(--text-secondary);margin-top:4px;transition:color 0.3s;}
+.loading-step.active{color:var(--gold);font-weight:500;}
+.loading-step.done{color:var(--success);}
+.loading-step.done::before{content:'✓ ';}
+
+.result-wrap{max-width:680px;margin:0 auto 2rem;padding:0 1rem;display:none;}
+.sec-head{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);padding:1.4rem 0 0.5rem;border-top:1px solid var(--card-border);margin-top:0.8rem;}
+.sec-head:first-child{border-top:none;margin-top:0;}
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:1rem 1.1rem;margin-bottom:10px;}
+.card.team-a{border-left:3px solid var(--blue);}
+.card.team-b{border-left:3px solid var(--danger);}
+.card.verdict{border:2px solid var(--gold);background:#0d1f0f;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media(max-width:480px){.grid2,.grid3,.grid4{grid-template-columns:1fr 1fr;}}
+.kpi{padding:0.85rem 1rem;}
+.kpi-lbl{font-size:11px;color:var(--text-muted);margin-bottom:3px;}
+.kpi-val{font-size:22px;font-weight:600;color:var(--text-primary);}
+.kpi-sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.prob-row{margin:6px 0;}
+.prob-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:3px;}
+.prob-bar{height:7px;border-radius:4px;background:#1a2e1e;overflow:hidden;}
+.prob-fill{height:100%;border-radius:4px;}
+.dl{list-style:none;}
+.dl li{display:flex;justify-content:space-between;align-items:flex-start;font-size:12.5px;color:var(--text-secondary);padding:5px 0;border-bottom:1px solid #141f17;gap:8px;}
+.dl li:last-child{border-bottom:none;}
+.dl li .v{color:var(--text-primary);font-weight:500;text-align:right;max-width:58%;}
+.dl li .v.danger{color:var(--danger);}
+.dl li .v.warning{color:var(--warning);}
+.dl li .v.success{color:var(--success);}
+.team-hd{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.team-flag{width:30px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#07150d;flex-shrink:0;}
+.flag-a{background:var(--blue);}
+.flag-b{background:var(--danger);}
+.team-nm{font-size:14px;font-weight:600;}
+.timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:7px;margin-top:6px;}
+.yr-c{background:#0c1f12;border:1px solid var(--card-border);border-radius:7px;padding:7px 9px;}
+.yr-c .yr{font-size:10px;color:var(--text-muted);font-weight:600;}
+.yr-c .stage-txt{font-size:12px;font-weight:600;margin-top:1px;}
+.yr-c .res{font-size:11px;color:var(--text-muted);margin-top:1px;}
+.yr-c.win .stage-txt{color:var(--success);}
+.yr-c.loss .stage-txt{color:var(--danger);}
+.yr-c.mid .stage-txt{color:var(--warning);}
+.yr-c.now .stage-txt{color:var(--gold);}
+.verdict-inner{text-align:center;padding:1.2rem 0.5rem;}
+.verdict-badge{display:inline-block;background:var(--gold);color:#07150d;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:10px;}
+.score-teams{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;}
+.big-score{font-family:'Bebas Neue',sans-serif;font-size:58px;letter-spacing:8px;color:var(--white);line-height:1;}
+.score-note{font-size:12px;color:var(--text-muted);margin-top:4px;}
+.advance-pill{display:inline-block;background:rgba(62,207,122,0.15);color:var(--success);border:1px solid rgba(62,207,122,0.3);border-radius:8px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:10px;}
+.prose{font-size:13px;color:var(--text-secondary);line-height:1.7;}
+.prose p{margin-bottom:0.6rem;}
+.prose p:last-child{margin-bottom:0;}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;margin:2px;}
+.tag-a{background:rgba(74,158,255,0.15);color:#7bb8ff;}
+.tag-b{background:rgba(224,82,82,0.15);color:#f07070;}
+.tag-g{background:rgba(245,197,24,0.15);color:var(--gold);}
+.tag-s{background:rgba(62,207,122,0.15);color:var(--success);}
+.btn-reset{width:100%;background:transparent;color:var(--text-secondary);border:1px solid var(--card-border);border-radius:10px;padding:10px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;margin-top:1rem;transition:border-color 0.2s;}
+.btn-reset:hover{border-color:var(--text-secondary);color:var(--text-primary);}
+.error-box{background:rgba(224,82,82,0.1);border:1px solid rgba(224,82,82,0.3);border-radius:10px;padding:1rem 1.2rem;font-size:13px;color:#f07070;margin-bottom:10px;display:none;}
+.tag-row{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Piala Dunia 2026 · Alat Analisis</div>
+  <h1>ANALIS PERTANDINGAN</h1>
+  <p>Data lengkap · Cedera · Taktik · Prediksi skor &amp; pemenang</p>
+</div>
+
+<div class="form-wrap">
+  <div class="form-card">
+    <h2>Masukkan Data Pertandingan</h2>
+    <div class="vs-row">
+      <div>
+        <label class="field-label">TIM A</label>
+        <input type="text" id="teamA" placeholder="cth: France" />
+      </div>
+      <div class="vs-label">VS</div>
+      <div>
+        <label class="field-label">TIM B</label>
+        <input type="text" id="teamB" placeholder="cth: Germany" />
+      </div>
+    </div>
+    <div class="date-row">
+      <div>
+        <label class="field-label">Tanggal Pertandingan</label>
+        <input type="date" id="matchDate" />
+      </div>
+      <div>
+        <label class="field-label">Babak / Stage</label>
+        <select id="stage">
+          <option value="Babak 32 Besar (Round of 32)">Babak 32 Besar</option>
+          <option value="Babak 16 Besar (Round of 16)">Babak 16 Besar</option>
+          <option value="Perempat Final (Quarter-Final)">Perempat Final</option>
+          <option value="Semi Final">Semi Final</option>
+          <option value="Final">Final</option>
+          <option value="Fase Grup">Fase Grup</option>
+        </select>
+      </div>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+    <button class="btn-analyze" id="btnAnalyze" onclick="runAnalysis()">⚽ ANALISIS SEKARANG</button>
+  </div>
+</div>
+
+<div class="loading-wrap" id="loadingWrap">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text-primary);">Menganalisis pertandingan...</div>
+    <div class="loading-step" id="step1">Mengambil data klasemen &amp; skor terkini</div>
+    <div class="loading-step" id="step2">Memeriksa laporan cedera &amp; ketersediaan pemain</div>
+    <div class="loading-step" id="step3">Menganalisis riwayat Piala Dunia 2006–2026</div>
+    <div class="loading-step" id="step4">Menghitung taktik, head-to-head &amp; statistik</div>
+    <div class="loading-step" id="step5">Menghitung model probabilitas &amp; prediksi skor</div>
+    <div class="loading-step" id="step6">Menyusun laporan visual lengkap</div>
+  </div>
+</div>
+
+<div class="result-wrap" id="resultWrap">
+  <div id="resultContent"></div>
+  <button class="btn-reset" onclick="resetForm()">↩ Analisis Pertandingan Lain</button>
+</div>
+
+<script>
+function showError(msg){
+  const b=document.getElementById('errorBox');
+  b.textContent=msg;b.style.display='block';
+  setTimeout(()=>b.style.display='none',6000);
+}
+function setStep(n,state){
+  const el=document.getElementById('step'+n);
+  if(el) el.className='loading-step '+state;
+}
+function statusClass(s){
+  if(!s)return'';
+  const u=s.toUpperCase();
+  if(u.includes('ABSEN')||u.includes('FULL')||u.includes('OUT'))return'danger';
+  if(u.includes('MERAGUKAN')||u.includes('DOUBT')||u.includes('RISK'))return'warning';
+  return'';
+}
+function histType(t){
+  if(t==='win')return'win';if(t==='loss')return'loss';if(t==='now')return'now';return'mid';
+}
+
+async function runAnalysis(){
+  const teamA=document.getElementById('teamA').value.trim();
+  const teamB=document.getElementById('teamB').value.trim();
+  const matchDate=document.getElementById('matchDate').value;
+  const stage=document.getElementById('stage').value;
+  if(!teamA||!teamB){showError('Masukkan nama kedua tim.');return;}
+  if(!matchDate){showError('Masukkan tanggal pertandingan.');return;}
+
+  document.getElementById('loadingWrap').style.display='block';
+  document.getElementById('resultWrap').style.display='none';
+  document.querySelector('.form-card').style.opacity='0.5';
+  document.getElementById('btnAnalyze').disabled=true;
+
+  const delays=[400,900,1800,2700,3800,5000];
+  delays.forEach((d,i)=>setTimeout(()=>setStep(i+1,'active'),d));
+
+  try{
+    const response=await fetch('/api/analyze',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({teamA,teamB,matchDate,stage})
+    });
+
+    if(!response.ok){
+      const err=await response.json();
+      throw new Error(err.error||'Server error: '+response.status);
+    }
+
+    const parsed=await response.json();
+    [1,2,3,4,5,6].forEach((_,i)=>setStep(i+1,'done'));
+
+    setTimeout(()=>{
+      document.getElementById('loadingWrap').style.display='none';
+      renderResult(parsed);
+      document.getElementById('resultWrap').style.display='block';
+      document.getElementById('btnAnalyze').disabled=false;
+      document.querySelector('.form-card').style.opacity='1';
+      document.getElementById('resultWrap').scrollIntoView({behavior:'smooth'});
+    },500);
+
+  }catch(err){
+    document.getElementById('loadingWrap').style.display='none';
+    document.getElementById('btnAnalyze').disabled=false;
+    document.querySelector('.form-card').style.opacity='1';
+    [1,2,3,4,5,6].forEach((_,i)=>setStep(i+1,''));
+    showError('Gagal: '+err.message);
+  }
+}
+
+function renderResult(d){
+  const m=d.matchInfo||{};
+  const p=d.probabilities||{};
+  const st=d.standings||{};
+  const inj=d.injuries||{};
+  const lin=d.lineups||{};
+  const tac=d.tactics||{};
+  const his=d.history||{};
+  const h2h=d.h2h||{};
+  const pm=d.playerMetrics||{};
+  const poi=d.poisson||{};
+  const ver=d.verdict||{};
+
+  const tA=m.teamA||'Tim A';
+  const tB=m.teamB||'Tim B';
+  const iA=tA.substring(0,2).toUpperCase();
+  const iB=tB.substring(0,2).toUpperCase();
+
+  let h='';
+
+  // Match header
+  h+=`<div class="card" style="margin-bottom:10px;text-align:center;padding:1.2rem 1rem;">
+    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">${m.stage||''} · ${m.date||''}</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--white);">
+      <span style="color:var(--blue);">${tA}</span>
+      <span style="color:var(--gold);margin:0 10px;">VS</span>
+      <span style="color:var(--danger);">${tB}</span>
+    </div>
+    ${m.venue?`<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${m.venue}</div>`:''}
+  </div>`;
+
+  // Probabilities
+  h+=`<div class="sec-head">Probabilitas &amp; Odds</div>
+  <div class="grid3">
+    <div class="card kpi"><div class="kpi-lbl">Menang ${tA}</div><div class="kpi-val" style="color:var(--blue);">${p.winA||0}%</div><div class="kpi-sub">${p.oddsA||''}</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Seri (90 menit)</div><div class="kpi-val">${p.draw||0}%</div><div class="kpi-sub">${p.oddsDraw||''} · ET/Adu Penalti</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Menang ${tB}</div><div class="kpi-val" style="color:var(--danger);">${p.winB||0}%</div><div class="kpi-sub">${p.oddsB||''}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:10px;">
+    <div class="prob-row"><div class="prob-meta"><span style="color:var(--blue);">Peluang ${tA} lolos</span><span>${p.advanceA||0}%</span></div><div class="prob-bar"><div class="prob-fill" style="width:${p.advanceA||0}%;background:var(--blue);"></div></div></div>
+    <div class="prob-row"><div class="prob-meta"><span style="color:var(--danger);">Peluang ${tB} lolos</span><span>${p.advanceB||0}%</span></div><div class="prob-bar"><div class="prob-fill" style="width:${p.advanceB||0}%;background:var(--danger);"></div></div></div>
+  </div>`;
+
+  // Standings
+  h+=`<div class="sec-head">Klasemen Fase Grup</div><div class="grid2">`;
+  [['teamA',tA,'team-a',iA,'flag-a'],['teamB',tB,'team-b',iB,'flag-b']].forEach(([k,label,cls,init,fc])=>{
+    const s=st[k]||{};
+    h+=`<div class="card ${cls}">
+      <div class="team-hd"><div class="team-flag ${fc}">${init}</div><div class="team-nm">${label} — Grup ${s.group||'?'}</div></div>
+      <ul class="dl">
+        <li>Posisi<span class="v">${s.pos||'?'}</span></li>
+        <li>Poin<span class="v">${s.pts||0} (${s.w||0}M ${s.d||0}S ${s.l||0}K)</span></li>
+        <li>Gol<span class="v">${s.gf||0} masuk · ${s.ga||0} kemasukan</span></li>
+        ${(s.results||[]).map(r=>`<li>Hasil<span class="v">${r}</span></li>`).join('')}
+      </ul>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  // Injuries
+  h+=`<div class="sec-head">Laporan Cedera &amp; Ketersediaan</div><div class="grid2">`;
+  [['teamA',tA,'team-a',iA,'flag-a'],['teamB',tB,'team-b',iB,'flag-b']].forEach(([k,label,cls,init,fc])=>{
+    const players=inj[k]||[];
+    h+=`<div class="card ${cls}">
+      <div class="team-hd"><div class="team-flag ${fc}">${init}</div><div class="team-nm">${label}</div></div>
+      <ul class="dl">
+        ${players.length?players.map(pl=>`<li>${pl.name||''}<span class="v ${statusClass(pl.status)}">${pl.status||''}</span></li>`).join(''):'<li><span style="color:var(--success)">Tidak ada laporan cedera signifikan</span></li>'}
+      </ul>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  const sus=inj.suspensionRisk||{};
+  if((sus.teamA||[]).length||(sus.teamB||[]).length){
+    h+=`<div class="card" style="margin-bottom:10px;">
+      <div style="font-size:12px;color:var(--warning);font-weight:600;margin-bottom:6px;">⚠ Risiko Suspensi (Akumulasi Kartu)</div>
+      <div class="tag-row">
+        ${(sus.teamA||[]).map(n=>`<span class="tag tag-a">${n}</span>`).join('')}
+        ${(sus.teamB||[]).map(n=>`<span class="tag tag-b">${n}</span>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // Lineups
+  h+=`<div class="sec-head">Prakiraan Susunan Pemain</div><div class="grid2">`;
+  [['teamA',tA,'team-a',iA,'flag-a'],['teamB',tB,'team-b',iB,'flag-b']].forEach(([k,label,cls,init,fc])=>{
+    const l=lin[k]||{};
+    h+=`<div class="card ${cls}">
+      <div class="team-hd"><div class="team-flag ${fc}">${init}</div><div class="team-nm">${label} ${l.formation||''}</div></div>
+      <p class="prose" style="margin-bottom:8px;">${l.xi||''}</p>
+      <div class="tag-row">${(l.keyStats||[]).map(s=>`<span class="tag ${k==='teamA'?'tag-a':'tag-b'}">${s}</span>`).join('')}</div>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  // Tactics
+  h+=`<div class="sec-head">Analisis Taktis</div><div class="grid2">`;
+  [['teamA','var(--blue)'],['teamB','var(--danger)']].forEach(([k,col])=>{
+    const t=tac[k]||{};
+    h+=`<div class="card ${k==='teamA'?'team-a':'team-b'}"><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:${col};">${t.title||''}</div><p class="prose">${t.description||''}</p></div>`;
+  });
+  h+=`</div>`;
+
+  // History
+  h+=`<div class="sec-head">Riwayat Piala Dunia 2006–2026</div><div class="grid2">`;
+  [['teamA',tA,'team-a',iA,'flag-a'],['teamB',tB,'team-b',iB,'flag-b']].forEach(([k,label,cls,init,fc])=>{
+    const hh=his[k]||{};
+    h+=`<div class="card ${cls}">
+      <div class="team-hd"><div class="team-flag ${fc}">${init}</div><div class="team-nm">${label}</div></div>
+      <div class="timeline">
+        ${(hh.editions||[]).map(e=>`<div class="yr-c ${histType(e.type)}"><div class="yr">${e.year}</div><div class="stage-txt">${e.result||''}</div><div class="res">${e.detail||''}</div></div>`).join('')}
+      </div>
+      <p class="prose" style="margin-top:8px;font-size:11.5px;">${hh.summary||''}</p>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  // H2H
+  h+=`<div class="sec-head">Head-to-Head</div>
+  <div class="grid4">
+    <div class="card kpi"><div class="kpi-lbl">Rekor All-Time</div><div class="kpi-val" style="font-size:14px;">${h2h.allTime||'—'}</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Pertemuan PD Terakhir</div><div class="kpi-val" style="font-size:13px;">${h2h.lastWCMeeting||'—'}</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Pertemuan Terakhir</div><div class="kpi-val" style="font-size:13px;">${h2h.recentMeeting||'—'}</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Konteks</div><div class="kpi-val" style="font-size:11.5px;color:var(--text-secondary);">${h2h.context||'—'}</div></div>
+  </div>`;
+
+  // Player metrics
+  h+=`<div class="sec-head">Metrik Pemain Kunci — Fase Grup 2026</div><div class="grid2">`;
+  [['teamA',tA,'team-a',iA,'flag-a'],['teamB',tB,'team-b',iB,'flag-b']].forEach(([k,label,cls,init,fc])=>{
+    const players=pm[k]||[];
+    h+=`<div class="card ${cls}">
+      <div class="team-hd"><div class="team-flag ${fc}">${init}</div><div class="team-nm">${label}</div></div>
+      <ul class="dl">
+        ${players.map(pl=>`<li>${pl.name||''} <span style="font-size:11px;color:var(--text-muted);">(${pl.role||''})</span><span class="v">${pl.stats||''}</span></li>`).join('')}
+      </ul>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  // Poisson
+  h+=`<div class="sec-head">Model Probabilitas &amp; Poisson</div>
+  <div class="grid3">
+    <div class="card kpi"><div class="kpi-lbl">Rata-rata gol ${tA}</div><div class="kpi-val" style="color:var(--blue);">${poi.avgGoalsA||'—'}</div><div class="kpi-sub">per pertandingan</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Rata-rata gol ${tB}</div><div class="kpi-val" style="color:var(--danger);">${poi.avgGoalsB||'—'}</div><div class="kpi-sub">per pertandingan</div></div>
+    <div class="card kpi"><div class="kpi-lbl">Over 2.5 Gol</div><div class="kpi-val" style="color:var(--gold);">${poi.over25prob||'—'}%</div><div class="kpi-sub">Total prediksi: ~${poi.expectedTotal||'—'} gol</div></div>
+  </div>
+  <div class="card" style="margin-bottom:10px;">
+    <ul class="dl">
+      <li>BTTS (Kedua tim cetak gol)?<span class="v ${poi.btts?'success':'warning'}">${poi.btts?'YA ✓':'TIDAK ✗'}</span></li>
+      <li>Alasan BTTS<span class="v">${poi.bttsReason||'—'}</span></li>
+      <li>Catatan xG<span class="v">${poi.xGNote||'—'}</span></li>
+    </ul>
+  </div>`;
+
+  // Verdict
+  h+=`<div class="sec-head">Verdict Analitis — Prediksi Skor &amp; Pemenang</div>
+  <div class="card verdict">
+    <div class="verdict-inner">
+      <div class="verdict-badge">PREDIKSI AKHIR</div>
+      <div class="score-teams">
+        <span style="color:var(--blue);">${tA}</span>
+        <span style="color:var(--danger);">${tB}</span>
+      </div>
+      <div class="big-score">${ver.scoreA||0} — ${ver.scoreB||0}</div>
+      <div class="score-note">${ver.scoreNote||'Hasil 90 menit'}${ver.extraTime?' · Mungkin berlanjut ke Extra Time':''}${ver.penalties?' · Kemungkinan Adu Penalti':''}</div>
+      <div class="advance-pill">✓ ${ver.advancingTeam||ver.winner||'?'} lolos ke babak berikutnya</div>
+      ${ver.nextOpponent?`<div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Lawan berikutnya: ${ver.nextOpponent}</div>`:''}
+    </div>
+    <div style="border-top:1px solid #1e3325;margin-top:6px;padding-top:12px;">
+      <div class="prose">
+        ${(ver.narrative||['Tidak ada narasi tersedia.']).map(para=>`<p>${para}</p>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('resultContent').innerHTML=h;
+}
+
+function resetForm(){
+  document.getElementById('resultWrap').style.display='none';
+  document.getElementById('resultContent').innerHTML='';
+  document.getElementById('teamA').value='';
+  document.getElementById('teamB').value='';
+  document.querySelector('.form-card').style.opacity='1';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('matchDate').value=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
